@@ -1,0 +1,42 @@
+#include <vector>
+#include <queue>
+using namespace std;
+
+int minimumMoves(vector<string> grid, int startRow, int startCol, int goalRow, int goalCol){
+    int size = grid.size();
+    vector<vector<int>> moves(size, vector<int>(size, 1000000000)); // jus a big number
+
+    queue<pair<int,int>> positions;
+    moves[startRow][startCol] = 0;
+    positions.push({startRow, startCol});
+
+    int rowChange[4] = {-1, 1, 0, 0};
+    int colChange[4] = {0, 0, -1, 1};
+
+    while (!positions.empty()) {
+        pair<int,int> current = positions.front();
+        positions.pop();
+        int currentRow = current.first;
+        int currentCol = current.second;
+
+        for (int direction = 0; direction < 4; direction++){
+            int nextRow = currentRow;
+            int nextCol = currentCol;
+
+            while (true) {
+                nextRow += rowChange[direction];
+                nextCol += colChange[direction];
+
+                if (nextRow < 0 || nextCol < 0 || nextRow >= size || nextCol >= size) break;
+                if (grid[nextRow][nextCol] == 'X') break;
+
+                if (moves[nextRow][nextCol] <= moves[currentRow][currentCol] + 1) break;
+
+                moves[nextRow][nextCol] = moves[currentRow][currentCol] + 1;
+                positions.push({nextRow, nextCol});
+            }
+        }
+    }
+
+    return moves[goalRow][goalCol];
+}
